@@ -1,0 +1,34 @@
+{
+  "name": "声护银龄 · 安好日签",
+  "short_name": "安好日签",
+  "description": "独居老人零监控无感报平安、AI防诈与慢病用药三端守护平台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#13294b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "老人端（安好日签）",
+      "short_name": "老人端",
+      "url": "/?role=elder"
+    },
+    {
+      "name": "子女守护端",
+      "short_name": "子女端",
+      "url": "/?role=child"
+    },
+    {
+      "name": "社区网格端",
+      "short_name": "网格端",
+      "url": "/?role=grid"
+    }
+  ]
+}
