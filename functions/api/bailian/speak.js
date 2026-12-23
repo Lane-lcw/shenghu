@@ -50,8 +50,13 @@ export async function onRequestPost(context) {
 
   // Quota protection: cap text length at 240 chars per synthesis call
   const text = String(body.text || "").trim().slice(0, 240);
-  const voiceId = String(body.voiceId || "").trim();
-  const model = String(body.model || env.DASHSCOPE_MODEL || "qwen-audio-3.1-tts-flash").trim();
+  const mode = String(body.mode || "").trim().toLowerCase();
+  const rawVoiceId = String(body.voiceId || "").trim();
+  const isPreset = mode === "preset" || rawVoiceId === "default_warm_female" || /^(Serena|Cherry|Chelsie|Ethan)$/i.test(rawVoiceId);
+  const voiceId = (rawVoiceId === "default_warm_female" || (!rawVoiceId && isPreset)) ? "Serena" : rawVoiceId;
+  const model = isPreset
+    ? String(body.model || env.DASHSCOPE_PRESET_TTS_MODEL || "qwen3-tts-flash").trim()
+    : String(body.model || env.DASHSCOPE_MODEL || "qwen-audio-3.1-tts-flash").trim();
   const langKey = String(body.lang || "zh").trim();
   const languageType = LANG_MAP[langKey] || "Auto";
 
@@ -111,7 +116,7 @@ export async function onRequestPost(context) {
   }
 
   try {
-    // 1. Primary multimodal-generation endpoint (supports qwen-audio-3.1-tts-* and qwen3-tts-vc-*)
+    // 1. Primary multimodal-generation endpoint (supports qwen3-tts-flash preset Serena, qwen-audio-3.1-tts-*, qwen3-tts-vc-*)
     const primaryResp = await fetch(baseUrl + "/api/v1/services/aigc/multimodal-generation/generation", {
       method: "POST",
       headers: {
@@ -129,6 +134,29 @@ export async function onRequestPost(context) {
     });
     const r1 = await handleDashscopeResponse(primaryResp);
     if (r1 instanceof Response) return r1;
+
+    // 1b. Preset warm female voice fallbacks (qwen3-tts-flash REST endpoint / qwen-tts)
+    if (isPreset && !/InvalidApiKey|Unauthorized|Authentication/i.test(String(r1.error || ""))) {
+      const presetFallbacks = [
+        {
+          ep: baseUrl + "/api/v1/services/audio/tts/generation",
+          payload: { model, input: { text }, parameters: { voice: voiceId, format: "wav", sample_rate: 24000 } }
+        },
+        {
+          ep: baseUrl + "/api/v1/services/aigc/multimodal-generation/generation",
+          payload: { model: "qwen-tts", input: { text, voice: voiceId, language_type: languageType } }
+        }
+      ];
+      for (const fb of presetFallbacks) {
+        const fbR = await fetch(fb.ep, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify(fb.payload)
+        });
+        const parsed = await handleDashscopeResponse(fbR);
+        if (parsed instanceof Response) return parsed;
+      }
+    }
 
     // 2. Fallback to SpeechSynthesizer endpoint for qwen-audio-3.1-* if primary endpoint reports mismatch
     if (model.startsWith("qwen-audio-3.1") && !/InvalidApiKey|Unauthorized|Authentication/i.test(String(r1.error || ""))) {

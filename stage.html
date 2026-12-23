@@ -16,7 +16,8 @@
       padding: 10px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
       background: rgba(8, 16, 30, 0.78); backdrop-filter: blur(12px); flex-shrink: 0; gap: 14px;
     }
-    .st-brand h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; }
+    .st-brand h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .demo-pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:800; background:rgba(245,158,11,0.22); border:1px solid #fbbf24; color:#fde68a; }
     .st-brand p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .tel-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tel-pill {
@@ -59,6 +60,19 @@
     .col-hdr.grid { background: linear-gradient(90deg, #0f5c50, #147a6a); }
     .col-hdr span { font-size: 11px; font-weight: 600; opacity: 0.92; }
     iframe { width: 100%; flex: 1; border: 0; background: #faf8f3; }
+    .stage-qr-mask {
+      position: fixed; inset: 0; background: rgba(6, 13, 27, 0.92); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 24px;
+    }
+    .stage-qr-mask.open { display: flex; }
+    .stage-qr-card {
+      background: #fff; color: #13294b; border-radius: 28px; padding: 30px 36px; text-align: center;
+      max-width: 520px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+    .stage-qr-card h2 { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+    .stage-qr-card p { font-size: 14px; color: #52606d; margin-bottom: 16px; }
+    #stageQrBox { width: 270px; height: 270px; margin: 0 auto 14px; background: #fff; padding: 10px; border-radius: 18px; border: 2px solid #dbe5f2; }
+    #stageQrBox svg { width: 100%; height: 100%; display: block; }
     @media (max-width: 980px) {
       body { height: auto; overflow: auto; }
       .phones-grid { grid-template-columns: 1fr; }
@@ -69,25 +83,39 @@
 <body>
   <div class="stage-top">
     <div class="st-brand">
-      <h1>声护银龄 · 安好日签 | 16:9 三端实时联动演示大屏（在线免部署版）</h1>
-      <p>演示家庭码：888666 · 张桂兰（幸福小区 3栋402） · 手机端体验请打开主链接 /index.html</p>
+      <h1>声护银龄 · 安好日签 | 16:9 三端实时联动演示大屏 <span class="demo-pill">演示模拟</span></h1>
+      <p>演示家庭码：888666 · 张桂兰（幸福小区 3栋402） · 应急外呼/派单/120均为界面模拟演练</p>
     </div>
     <div class="tel-bar">
       <span class="tel-pill"><span class="tel-dot"></span><span>同源毫秒级实时联动</span></span>
       <span class="tel-pill" id="verStat">就绪</span>
+      <button class="d-btn jade" onclick="toggleStageQrOverlay()">评委大屏扫码浮层</button>
       <a class="d-btn" href="./index.html" style="text-decoration:none;">返回单端入口</a>
     </div>
   </div>
   <div class="dir-row">
     <div class="dir-btns">
-      <button class="d-btn jade" onclick="fireDemo('passive')">1. 无感亮屏 + 走动签收</button>
-      <button class="d-btn red" onclick="fireDemo('ddi')">2. 布洛芬+阿司匹林 DDI 冲突</button>
-      <button class="d-btn amber" onclick="fireDemo('timeout')">3. 模拟 16h 自动语音外呼</button>
-      <button class="d-btn red" onclick="fireDemo('missed')">4. 无人应答联动网格端</button>
-      <button class="d-btn amber" onclick="fireDemo('med_alarm')">5. 定时语音服药闹钟</button>
-      <button class="d-btn" onclick="resetStage()">一键复原初始态</button>
+      <button class="d-btn jade" onclick="fireDemo('passive')">1. 无感亮屏+走步</button>
+      <button class="d-btn red" onclick="fireDemo('ddi')">2. 多盒+过期+DDI</button>
+      <button class="d-btn red" onclick="fireDemo('vitals_crisis')">3. 血压显著升高 186/112</button>
+      <button class="d-btn amber" onclick="fireDemo('fraud_vision')">4. AI 拆穿医保骗局</button>
+      <button class="d-btn jade" onclick="fireDemo('grandson_chat')">5. 孙子陪聊→话题桥</button>
+      <button class="d-btn red" onclick="fireDemo('fall_alert')">6. 3.2G 物理跌倒预警</button>
+      <button class="d-btn amber" onclick="fireDemo('timeout_grid')">7. 16h 外呼→网格120</button>
+      <button class="d-btn" onclick="resetStage()">一键复原</button>
     </div>
-    <div class="ticker" id="eventTicker">实时事件流：点击上方按钮即可触发三端同步演示...</div>
+    <div class="ticker" id="eventTicker">实时事件流：点击上方 7 大旗舰演练按钮触发三端同步...</div>
+  </div>
+  <div class="stage-qr-mask" id="stageQrMask" onclick="toggleStageQrOverlay()">
+    <div class="stage-qr-card" onclick="event.stopPropagation()">
+      <h2>评委手机现场扫码体验《声护银龄》</h2>
+      <p>永久 HTTPS 公网直达 · 零安装 · 支持两部手机 6 位码同步体验</p>
+      <div id="stageQrBox"></div>
+      <div style="font-size:18px;font-weight:900;color:#147a6a;margin-bottom:6px;" id="stageQrUrlTxt">https://app.timelane.dpdns.org</div>
+      <div id="stageQrEnvWarn" style="display:none;background:#fff7e8;border:1px solid #f0c97e;border-radius:12px;padding:8px 11px;font-size:12px;color:#92400e;margin-bottom:10px;line-height:1.5;text-align:left;"></div>
+      <div style="font-size:13px;color:#64748b;margin-bottom:16px;">演示家庭亲情码：<strong>888 666</strong>（可自由切换老人端 / 子女端 / 社区网格端）</div>
+      <button class="d-btn" style="background:#13294b;padding:9px 22px;font-size:14px;" onclick="toggleStageQrOverlay()">关闭浮层返回三端大屏</button>
+    </div>
   </div>
   <div class="phones-grid">
     <div class="col-shell">
@@ -132,7 +160,7 @@
           { id: 'med-1', name: '苯磺酸氨氯地平片（5mg）', code: '国药准字 H10950224', time: '早饭后 08:15', dose: '每日1次，每次1片，早饭后温水送服。', warn: '切忌与西柚汁同服，起身请慢防头晕。', takenToday: true },
           { id: 'med-2', name: '阿司匹林肠溶片（100mg）', code: '国药准字 J20171021', time: '晚饭前 18:00', dose: '每日1次，每次1片，整片吞服。', warn: '切勿与布洛芬同服防消化道出血。', takenToday: false }
         ],
-        medDone: 1, medTotal: 2, fraudBlocked: 0, pendingMed: null, activeFraud: null, dispatch: null,
+        medDone: 1, medTotal: 2, fraudBlocked: 0, fraudHistory: [], pendingMed: null, activeFraud: null, activeVitalsAlert: null, dispatch: null,
         weekHistory: [
           { day: '前6天', signed: true, steps: 2480 }, { day: '前5天', signed: true, steps: 2860 },
           { day: '前4天', signed: true, steps: 2310 }, { day: '前3天', signed: true, steps: 2740 },
@@ -158,32 +186,98 @@
       document.getElementById('fGrid').src = './index.html?role=grid&nosse=1';
     }
 
+    function refreshTickerFromRoom(roomObj) {
+      try {
+        const cur = roomObj || JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+        const ev = cur && cur.events && cur.events[0];
+        if (ev) document.getElementById('eventTicker').textContent = '实时事件（模拟）：[' + ev.time + '] ' + ev.title;
+        if (cur && cur.version) document.getElementById('verStat').textContent = '本地同步 v' + cur.version;
+      } catch (e) {}
+    }
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.code === CODE && ev.data.room) {
+          refreshTickerFromRoom(ev.data.room);
+        }
+      };
+    }
+
     async function fireDemo(kind) {
       const ew = document.getElementById('fElder').contentWindow;
       if (!ew || !ew.apiSendEvent) return;
       const t0 = performance.now();
       if (kind === 'passive') {
         await ew.apiSendEvent('passive_signal', { kind: 'unlock' });
-        await ew.apiSendEvent('passive_signal', { kind: 'steps', addSteps: 320 });
+        await ew.apiSendEvent('passive_signal', { kind: 'steps', stepsDelta: 320 });
       } else if (kind === 'ddi') {
+        if (ew.openElderSheet && ew.demoMultiMedFlagship) {
+          ew.openElderSheet('med');
+          setTimeout(() => { ew.demoMultiMedFlagship(); refreshTickerFromRoom(); }, 180);
+        }
         await ew.apiSendEvent('med_scan', {
           name: '布洛芬缓释胶囊（0.3g）', code: '国药准字 H20013062',
           dose: '疼痛发烧时餐后1粒', warn: '正在服阿司匹林者慎用！', safe: true
         });
-      } else if (kind === 'timeout') {
+      } else if (kind === 'vitals_crisis') {
+        if (ew.openElderSheet && ew.demoVitalsCrisis) {
+          ew.openElderSheet('vitals');
+          setTimeout(() => { ew.demoVitalsCrisis(); refreshTickerFromRoom(); }, 180);
+        }
+      } else if (kind === 'fraud_vision') {
+        if (ew.openElderSheet && ew.demoFraudPhotoScan) {
+          ew.openElderSheet('fraud');
+          setTimeout(() => { ew.demoFraudPhotoScan(); refreshTickerFromRoom(); }, 180);
+        }
+      } else if (kind === 'grandson_chat') {
+        if (ew.openGrandsonChatSheet && ew.sendGrandsonChat) {
+          ew.openGrandsonChatSheet();
+          setTimeout(() => { ew.sendGrandsonChat('有点想小宝了，这周啥时候来看奶奶呀'); }, 180);
+        }
+      } else if (kind === 'fall_alert') {
+        if (ew.demoTriggerFallAlert) ew.demoTriggerFallAlert();
+      } else if (kind === 'timeout_grid') {
         await ew.apiSendEvent('trigger_inactivity', { hours: 16 });
-      } else if (kind === 'missed') {
-        await ew.apiSendEvent('autocall_missed', { hours: 16 });
-      } else if (kind === 'med_alarm') {
-        await ew.apiSendEvent('med_alarm_trigger', {});
+        refreshTickerFromRoom();
+        setTimeout(async () => {
+          await ew.apiSendEvent('autocall_missed', { hours: 16 });
+          refreshTickerFromRoom();
+        }, 1200);
       }
       const ms = Math.max(1, Math.round(performance.now() - t0));
       document.getElementById('verStat').textContent = '同步耗时 ' + ms + 'ms';
-      try {
-        const cur = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-        const ev = cur.events && cur.events[0];
-        if (ev) document.getElementById('eventTicker').textContent = '实时事件：[' + ev.time + '] ' + ev.title;
-      } catch (e) {}
+      refreshTickerFromRoom();
+    }
+
+    function toggleStageQrOverlay() {
+      const m = document.getElementById('stageQrMask');
+      const willOpen = !m.classList.contains('open');
+      m.classList.toggle('open', willOpen);
+      if (willOpen) {
+        const isLocal = !location.protocol.startsWith('http') || /^(127\.0\.0\.1|localhost|0\.0\.0\.0)$/i.test(location.hostname);
+        const url = isLocal
+          ? 'https://app.timelane.dpdns.org/?role=child&code=' + CODE
+          : (location.origin + '/?role=child&code=' + CODE);
+        document.getElementById('stageQrUrlTxt').textContent = url.replace(/\/\?.*$/, '');
+        const warnEl = document.getElementById('stageQrEnvWarn');
+        if (warnEl) {
+          if (isLocal) {
+            warnEl.style.display = 'block';
+            warnEl.textContent = '提示：当前在本地/离线环境预览（' + (location.protocol === 'file:' ? 'file:// 离线文件' : location.origin) + '），外部手机无法扫码访问本机回环地址，因此二维码已指向预设公网地址 app.timelane.dpdns.org（部署前请确认公网版本已同步最新代码）。';
+          } else {
+            warnEl.style.display = 'none';
+          }
+        }
+        const ew = document.getElementById('fElder').contentWindow;
+        const box = document.getElementById('stageQrBox');
+        if (ew && ew.encodeQrMatrix) {
+          const mat = ew.encodeQrMatrix(url);
+          const n = mat.length, q = 3, tot = n + q * 2;
+          let rects = '';
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (mat[r][c]) rects += `<rect x="${c + q}" y="${r + q}" width="1" height="1" fill="#13294b"/>`;
+          box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges"><rect width="${tot}" height="${tot}" fill="#ffffff"/>${rects}</svg>`;
+        }
+      }
     }
 
     function resetStage() {

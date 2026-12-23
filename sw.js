@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shenghu-cf-v2';
+const CACHE_NAME = 'shenghu-cf-v4';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['/', '/index.html', '/icon.svg', '/manifest.json'])).catch(() => {}));
   self.skipWaiting();
