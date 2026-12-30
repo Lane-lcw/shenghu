@@ -98,10 +98,11 @@
       <button class="d-btn jade" onclick="fireDemo('passive')">1. 无感亮屏+走步</button>
       <button class="d-btn red" onclick="fireDemo('ddi')">2. 多盒+过期+DDI</button>
       <button class="d-btn red" onclick="fireDemo('vitals_crisis')">3. 血压显著升高 186/112</button>
-      <button class="d-btn amber" onclick="fireDemo('fraud_vision')">4. AI 拆穿医保骗局</button>
-      <button class="d-btn jade" onclick="fireDemo('grandson_chat')">5. 孙子陪聊→话题桥</button>
-      <button class="d-btn red" onclick="fireDemo('fall_alert')">6. 3.2G 物理跌倒预警</button>
+      <button class="d-btn amber" onclick="fireDemo('call_scam')">4. 通话防骗全屏红警</button>
+      <button class="d-btn jade" onclick="fireDemo('med_alarm')">5. 视觉吃药闹钟</button>
+      <button class="d-btn red" onclick="fireDemo('fall_alert')">6. 3.2G 跌倒红警</button>
       <button class="d-btn amber" onclick="fireDemo('timeout_grid')">7. 16h 外呼→网格120</button>
+      <button class="d-btn jade" onclick="fireDemo('toggle_xl')">8. 切老人识图版</button>
       <button class="d-btn" onclick="resetStage()">一键复原</button>
     </div>
     <div class="ticker" id="eventTicker">实时事件流：点击上方 7 大旗舰演练按钮触发三端同步...</div>
@@ -119,15 +120,15 @@
   </div>
   <div class="phones-grid">
     <div class="col-shell">
-      <div class="col-hdr elder">老人端（安好日签 · 长辈版）<span>家中零监控 · 语音意图路由</span></div>
+      <div class="col-hdr elder">老人端（安好日签 · 长辈版）<span>默认零监控 · 识图双模 · 红绿灯大印章</span></div>
       <iframe id="fElder"></iframe>
     </div>
     <div class="col-shell">
-      <div class="col-hdr child">子女守护端（多亲属共护）<span>5维反诈 + 7日基线AI + DDI</span></div>
+      <div class="col-hdr child">子女守护端（多亲属共护）<span>药量闹钟 · 镜头审批 · 反诈黑名单</span></div>
       <iframe id="fChild"></iframe>
     </div>
     <div class="col-shell">
-      <div class="col-hdr grid">社区网格端（B 端街道对接）<span>应急弹单 + 120 慢病就医单</span></div>
+      <div class="col-hdr grid">社区网格端（B 端街道对接）<span>应急弹单 + 精准坐标 + 120 就医单</span></div>
       <iframe id="fGrid"></iframe>
     </div>
   </div>
@@ -166,11 +167,11 @@
           { day: '前4天', signed: true, steps: 2310 }, { day: '前3天', signed: true, steps: 2740 },
           { day: '前2天', signed: true, steps: 2590 }, { day: '昨天', signed: true, steps: 2640 }
         ],
-        lastElderSpeech: '张阿姨您好！家中不装监控摄像头，也不用每天刻意打卡——早起亮个屏、走两步，或听段1分钟本地天气和戏曲，系统就自动替您报平安啦~',
+        lastElderSpeech: '张阿姨您好！默认零监控，居家镜头仅在您自主授权限时开启——早起亮屏、走两步或听段天气戏曲，系统就自动替您报平安啦~',
         lastElderTag: '安好日签 · 无感守护运行中', lastElderMode: 'normal', version: 1,
         events: [
           { id: 'i1', time: '08:15', type: 'safe', icon: 'pill', title: '早间降压药已语音提醒', desc: '已慢速播报苯磺酸氨氯地平片（1片），提示忌西柚汁。' },
-          { id: 'i2', time: hm, type: 'info', icon: 'lock', title: '安好日签 · 三端演示已就绪', desc: '点击顶部按钮即可查看三端同步联动效果。' }
+          { id: 'i2', time: hm, type: 'info', icon: 'check', title: '安好日签 · 三端演示已就绪', desc: '点击顶部按钮即可查看三端同步联动效果。' }
         ]
       };
       localStorage.setItem(LS_KEY, JSON.stringify(room));
@@ -224,6 +225,14 @@
           ew.openElderSheet('vitals');
           setTimeout(() => { ew.demoVitalsCrisis(); refreshTickerFromRoom(); }, 180);
         }
+      } else if (kind === 'call_scam') {
+        if (ew.evaluateLiveCallTranscript) {
+          ew.evaluateLiveCallTranscript('您好这里是医保局，您的医保卡涉嫌异常已被冻结，请马上下载会议软件开启屏幕共享进行验证！');
+        }
+      } else if (kind === 'med_alarm') {
+        await ew.apiSendEvent('med_alarm_trigger', {});
+      } else if (kind === 'toggle_xl') {
+        if (ew.toggleElderLargeFont) ew.toggleElderLargeFont();
       } else if (kind === 'fraud_vision') {
         if (ew.openElderSheet && ew.demoFraudPhotoScan) {
           ew.openElderSheet('fraud');
